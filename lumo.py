@@ -7,7 +7,7 @@ import re
 import torch
 import torch.nn.functional as F
 
-BLOCK_SIZE = 5
+BLOCK_SIZE = 12
 pattern = r"""<\|endoftext\|>| ?[a-zA-Z]+| ?\d+| ?[^\s\w]+|\s+(?!\S)|\s+"""
 stoi_path = "./vocab/stoi.json"
 itos_path = "./vocab/itos.json"
@@ -116,7 +116,8 @@ print(initial_loss)
 # sys.exit(0)
 g = torch.Generator().manual_seed(20004)
 no_of_vec_dim_for_word = 64
-hidden_layer_neuron = no_of_vec_dim_for_word * 6
+hidden_layer_neuron = no_of_vec_dim_for_word * 8
+hidden_layer_2_neuron = hidden_layer_neuron * 2
 if os.path.exists("./model.pth"):
     checkpoint = torch.load("./model.pth")
     embed_vector = checkpoint["emb"]
@@ -124,6 +125,8 @@ if os.path.exists("./model.pth"):
     bias = checkpoint["bias"]
     weight = checkpoint["weight"]
     weight_bias = checkpoint["weigth_bias"]
+    hidden_layer2 = checkpoint["hidden_2"]
+    hidden_layer_2_bias = checkpoint["hidden_2_bias"]
 else:
     embed_vector = torch.randn((vocab_size, no_of_vec_dim_for_word), generator=g)
     # print(embed_vector.shape)
@@ -132,8 +135,10 @@ else:
     hidden_layer = torch.randn(((no_of_vec_dim_for_word * BLOCK_SIZE), hidden_layer_neuron), generator=g) * 5/3  / ((no_of_vec_dim_for_word * BLOCK_SIZE) ** 0.5)
     bias = torch.randn(hidden_layer_neuron, generator=g) * 0.01
     # print(hidden_layer.shape)
+    hidden_layer2 = torch.rand((hidden_layer_neuron, hidden_layer_2_neuron), generator=g) * 5/3  / (hidden_layer_neuron ** 0.5)
+    hidden_layer_2_bias = torch.randn(hidden_layer_2_neuron) * 0.01
 
-    weight = torch.randn((hidden_layer_neuron, vocab_size), generator=g) * 0.001
+    weight = torch.randn((hidden_layer_2_neuron, vocab_size), generator=g) * 0.001
     weight_bias = torch.randn(vocab_size, generator=g) * 0.01
 
 
@@ -151,6 +156,7 @@ else:
         X,Y = create_batch_dataset(tokens=words, block_size=BLOCK_SIZE, no_of_batch=mini_batch_size)
         emb = embed_vector[X]
         h = torch.tanh(emb.view(-1, no_of_vec_dim_for_word * BLOCK_SIZE)) @ hidden_layer + bias
+        h = torch.tanh(h @ hidden_layer2 + hidden_layer_2_bias)
         logits = h @ weight + weight_bias
         loss = F.cross_entropy(logits, Y)
 
@@ -172,7 +178,9 @@ else:
         "hidden": hidden_layer,
         "bias": bias,
         "weight": weight,
-        "weigth_bias": weight_bias
+        "weigth_bias": weight_bias,
+        "hidden_2": hidden_layer2,
+        "hidden_2_bias": hidden_layer_2_bias
     }, "model.pth")
 
 # temporary solution to print the out nicely
@@ -200,6 +208,7 @@ for i in range(1):
     while True:
         emb = embed_vector[torch.tensor(input)]
         h = torch.tanh(emb.view(-1, (no_of_vec_dim_for_word * BLOCK_SIZE))) @ hidden_layer + bias
+        h = torch.tanh(h @ hidden_layer2 + hidden_layer_2_bias)
         logits = h @ weight + weight_bias
         prob = torch.softmax(logits, dim=-1)
         ix = torch.multinomial(prob, num_samples=1).item()
