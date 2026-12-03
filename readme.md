@@ -163,5 +163,4 @@ The goal of Lumo is to understand the internal mechanics of language models by i
 
 This project is an ongoing exploration of machine learning and neural network fundamentals.
 
-
-Thank you for checkout my LLM journey
+Thank you for checking out my LLM journey
