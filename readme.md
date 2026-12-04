@@ -1,4 +1,4 @@
-# Lumo v0.1
+# Lumo v0.2
 
 **A small language model built from scratch using PyTorch.**
 
