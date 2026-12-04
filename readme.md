@@ -1,5 +1,7 @@
 # Lumo v0.2
 
+**Latest Version Branch: v0.2**
+
 **A small language model built from scratch using PyTorch.**
 
 Lumo is an experimental neural language model designed to explore the fundamentals of language modeling. Instead of relying on a pretrained model or an external LLM API, Lumo learns patterns from text data and generates text one token at a time.
