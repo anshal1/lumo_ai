@@ -1,3 +1,5 @@
+## My learning journey so far - [Here](https://github.com/anshal1/llm-from-scratch)
+
 # Lumo v0.2
 
 **Latest Version Branch: v0.2**
